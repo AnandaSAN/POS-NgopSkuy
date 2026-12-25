@@ -1,0 +1,34 @@
+"use client";
+
+import Link from "next/link";
+import { services } from "@/services";
+import { useService } from "@/services/use-service";
+
+/**
+ * Pembatas tampilan saja. Hak akses sebenarnya diperiksa di server
+ * dan database mulai tahap 4.
+ */
+export function AdminGate({ children }: { children: React.ReactNode }) {
+  const { status, data: profile } = useService(services.getProfile);
+
+  if (status === "loading") {
+    return <p className="p-6 text-muted">Memuat...</p>;
+  }
+  if (profile?.role !== "admin") {
+    return (
+      <div className="p-6">
+        <h1 className="text-2xl font-bold">Halaman ini khusus admin</h1>
+        <p className="mt-2 text-muted">
+          Akun kasir tidak punya akses ke sini.
+        </p>
+        <Link
+          href="/kasir"
+          className="mt-4 inline-block font-semibold text-brand underline underline-offset-4"
+        >
+          Kembali ke Kasir
+        </Link>
+      </div>
+    );
+  }
+  return children;
+}

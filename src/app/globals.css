@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+/*
+ * Warna diambil dari cangkir enamel blirik warung kopi:
+ * badan putih dan hijau tua.
+ */
+@theme {
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+
+  --color-canvas: #eef2f0;
+  --color-surface: #ffffff;
+  --color-line: #d3dcd8;
+  --color-line-strong: #788a82;
+  --color-ink: #12211c;
+  --color-muted: #52645c;
+
+  --color-brand: #0b6349;
+  --color-brand-dark: #084a37;
+  --color-brand-soft: #dcefe7;
+
+  --color-danger: #b3261e;
+  --color-danger-soft: #fbe6e4;
+
+  /* Warna status antrean, jangan dipakai untuk hal lain. */
+  --color-baru: #8a4600;
+  --color-baru-soft: #ffe7c2;
+  --color-diproses: #1b4f9c;
+  --color-diproses-soft: #dce8fa;
+  --color-selesai: #44534c;
+  --color-selesai-soft: #e2e8e5;
+
+  --radius-control: 10px;
+  --radius-panel: 14px;
+}
+
+@layer base {
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    word-spacing: 0.06em;
+  }
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(18 33 28 / 0.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Hanya isi .print-root yang tercetak selama elemen itu ada. */
+@media print {
+  @page {
+    margin: 4mm;
+  }
+  body {
+    background: white;
+  }
+  body:has(> .print-root) > :not(.print-root) {
+    display: none;
+  }
+}
