@@ -1,26 +1,53 @@
 "use client";
 
+import { LogOut } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useDraft } from "@/components/kasir/draft-context";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { services } from "@/services";
 import { useService } from "@/services/use-service";
-import type { Role } from "@/types";
 import { LogoMark } from "./logo";
 import { navItemsFor } from "./nav-items";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const toast = useToast();
-  const { data: profile } = useService(services.getProfile);
+  const { draft, reset } = useDraft();
+  const { status, data: profile } = useService(services.getProfile);
+  const [isConfirming, setIsConfirming] = useState(false);
   const items = navItemsFor(profile?.role ?? "kasir");
+  const isSignedOut = status === "ready" && !profile;
 
-  async function changeRole(role: Role) {
+  useEffect(() => {
+    if (!isSignedOut) return;
+    let isActive = true;
+    // Diperiksa ulang karena Next.js bisa menampilkan lagi kerangka ini
+    // dengan keadaan lama tepat setelah pengguna masuk.
+    services.getProfile().then(
+      (latest) => {
+        if (!isActive || latest) return;
+        reset();
+        router.replace("/login");
+      },
+      () => {},
+    );
+    return () => {
+      isActive = false;
+    };
+  }, [isSignedOut, reset, router]);
+
+  async function signOut() {
+    setIsConfirming(false);
     try {
-      await services.switchDemoRole(role);
+      await services.signOut();
     } catch {
-      toast("Peran gagal diganti. Coba lagi.", "error");
+      toast("Gagal keluar. Coba lagi.", "error");
     }
   }
 
@@ -62,22 +89,49 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </ul>
         </nav>
 
-        {/* Pengganti login sampai halaman Login dibuat di tahap 2. */}
-        <label className="border-t border-line p-2 text-center text-xs font-semibold text-muted">
-          Peran demo
-          <select
-            value={profile?.role ?? "kasir"}
-            disabled={!profile}
-            onChange={(event) => changeRole(event.target.value as Role)}
-            className="mt-1 h-11 w-full rounded-control border border-line-strong bg-surface px-1 text-sm text-ink"
-          >
-            <option value="kasir">Kasir</option>
-            <option value="admin">Admin</option>
-          </select>
-        </label>
+        {profile && (
+          <div className="border-t border-line p-2 text-center">
+            <p className="py-1 text-xs font-semibold break-words">
+              {profile.name}
+            </p>
+            <Button
+              variant="ghost"
+              className="w-full gap-1.5 px-0 text-xs"
+              onClick={() =>
+                draft.lines.length > 0 ? setIsConfirming(true) : signOut()
+              }
+            >
+              <LogOut aria-hidden className="size-4" />
+              Keluar
+            </Button>
+          </div>
+        )}
       </aside>
 
-      <main className="min-w-0 flex-1 overflow-y-auto">{children}</main>
+      {/* Saat memuat, halaman tetap dirender karena punya tampilan memuatnya. */}
+      <main className="min-w-0 flex-1 overflow-y-auto">
+        {!isSignedOut && children}
+      </main>
+
+      {isConfirming && (
+        <Dialog
+          open
+          onClose={() => setIsConfirming(false)}
+          title="Keluar sekarang?"
+          footer={
+            <>
+              <Button variant="ghost" onClick={() => setIsConfirming(false)}>
+                Batal
+              </Button>
+              <Button variant="danger" onClick={signOut}>
+                Keluar
+              </Button>
+            </>
+          }
+        >
+          Pesanan di keranjang belum dibayar dan akan dihapus.
+        </Dialog>
+      )}
     </div>
   );
 }

@@ -1,8 +1,9 @@
 import { formatDate, formatRupiah, formatTime } from "@/lib/format";
+import { customerLabel } from "@/lib/orders";
 import { itemTotal } from "@/lib/pricing";
 import type { Order, Settings } from "@/types";
 
-const methodLabels = { tunai: "Tunai", qris: "QRIS" };
+export const paymentLabels = { tunai: "Tunai", qris: "QRIS" };
 
 function Row({
   label,
@@ -36,10 +37,6 @@ export function Receipt({
   settings: Settings;
 }) {
   const { payment, discount } = order;
-  const customer =
-    order.type === "dine_in"
-      ? `Dine-in, meja ${order.tableNumber}`
-      : ["Takeaway", order.customerName].filter(Boolean).join(", ");
   const divider = "border-t border-dashed border-black/50 pt-2";
 
   return (
@@ -53,7 +50,7 @@ export function Receipt({
         <p>
           {formatDate(order.createdAt)}, {formatTime(order.createdAt)} WIB
         </p>
-        <p className="break-words">{customer}</p>
+        <p className="break-words">{customerLabel(order)}</p>
       </div>
       <ul className={`${divider} space-y-1.5`}>
         {order.items.map((item) => (
@@ -93,7 +90,7 @@ export function Receipt({
       </dl>
       <dl className={`${divider} space-y-0.5`}>
         <Row
-          label={methodLabels[payment.method]}
+          label={paymentLabels[payment.method]}
           value={formatRupiah(payment.received)}
         />
         {payment.method === "tunai" && (

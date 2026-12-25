@@ -13,4 +13,6 @@ npm run typecheck
 npm run build
 ```
 
+Halaman login punya tombol akun demo untuk kasir dan admin. Datanya ada di `src/lib/demo-accounts.ts`.
+
 Komponen dasar bisa dilihat di `/komponen`.

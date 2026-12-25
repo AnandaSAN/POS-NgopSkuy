@@ -5,6 +5,7 @@ import { ReceiptDialog } from "@/components/receipt/receipt-dialog";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { resolveLines, saveLine, type CartLine } from "@/lib/cart";
+import { formatRupiah } from "@/lib/format";
 import { createId } from "@/lib/id";
 import { defaultSelection, groupsFor, toModifierIds } from "@/lib/modifiers";
 import { calculateTotals } from "@/lib/pricing";
@@ -206,9 +207,19 @@ function Workspace({
         <ReceiptDialog
           order={dialog.order}
           settings={settings}
+          title={`Pesanan ${dialog.order.number} lunas`}
           closeLabel="Pesanan baru"
           onClose={close}
-        />
+        >
+          {dialog.order.payment.method === "tunai" && (
+            <p className="mb-5 flex items-baseline justify-between gap-4">
+              <span className="font-semibold">Kembalian</span>
+              <span className="text-4xl font-extrabold tracking-tight tabular-nums">
+                {formatRupiah(dialog.order.payment.change)}
+              </span>
+            </p>
+          )}
+        </ReceiptDialog>
       )}
     </div>
   );

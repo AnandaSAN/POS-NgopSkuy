@@ -145,7 +145,7 @@ export const seedSettings: Settings = {
   taxPercent: 10,
 };
 
-export const demoProfiles: Record<Role, Profile> = {
+export const seedProfiles: Record<Role, Profile> = {
   kasir: { id: "demo-kasir", name: "Kasir demo", role: "kasir" },
   admin: { id: "demo-admin", name: "Admin demo", role: "admin" },
 };

@@ -46,15 +46,16 @@ Target 4 ketukan: **pilih menu → Tambah → Bayar → Uang pas**. Artinya, "Ua
 
 ### Tahap 2: Tampilan operasional (F1, F9, F10)
 
-- [ ] Login dengan tombol akun demo kasir dan admin (masih simulasi)
-- [ ] Antrean: kolom Baru, Diproses, Selesai, dengan varian dan catatan yang mudah dibaca dari jauh
-- [ ] Riwayat: cari menurut tanggal dan nomor pesanan, buka detail, cetak ulang struk
+- [x] Login dengan tombol akun demo kasir dan admin (masih simulasi)
+- [x] Antrean: kolom Baru, Diproses, Selesai, dengan varian dan catatan yang mudah dibaca dari jauh
+- [x] Riwayat: cari menurut tanggal dan nomor pesanan, buka detail, cetak ulang struk
 
 **Selesai jika:** pesanan yang dibayar di tab Kasir muncul di tab Antrean dan tercatat di Riwayat.
 
 ### Tahap 3: Tampilan admin (F2, F3, F11, F12)
 
 - [ ] Kelola kategori dan produk: tambah, ubah, nonaktifkan, tandai habis
+- [ ] Tandai menu habis dari halaman Kasir, karena PRD membolehkan kasir melakukannya
 - [ ] Kelola grup varian dan hubungkan ke produk
 - [ ] Dashboard: omzet, jumlah transaksi, menu terlaris, metode bayar, rentang tanggal
 - [ ] Pengaturan toko dan pajak
@@ -115,6 +116,7 @@ Kolom ini belum ada di PRD, tetapi dibutuhkan oleh fiturnya:
 | categories | aktif | F2: kategori bisa dinonaktifkan |
 | modifiers | bawaan, urutan | F3: ada pilihan bawaan |
 | orders | jenis dan nilai diskon, persentase pajak | Struk lama tetap benar setelah pajak diubah |
+| orders | waktu perubahan status | Urutan kolom Selesai di Antrean |
 | orders | waktu dibuat, kunci transaksi | Riwayat, dashboard, dan pencegahan transaksi ganda |
 
 ## Keputusan yang perlu dikonfirmasi

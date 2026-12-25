@@ -72,6 +72,7 @@ export function buildOrder(
     customerName:
       input.type === "takeaway" ? input.customerName.trim() || null : null,
     status: "baru",
+    statusChangedAt: now,
     items: lines.map((line) => ({
       id: line.id,
       name: line.product.name,

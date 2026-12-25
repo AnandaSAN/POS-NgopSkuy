@@ -4,30 +4,33 @@ import { Printer } from "lucide-react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { formatRupiah } from "@/lib/format";
 import type { Order, Settings } from "@/types";
 import { Receipt } from "./receipt";
 
 interface ReceiptDialogProps {
   order: Order;
   settings: Settings;
+  title: string;
   closeLabel: string;
   onClose: () => void;
+  /** Keterangan di atas struk, tidak ikut tercetak. */
+  children?: React.ReactNode;
 }
 
 export function ReceiptDialog({
   order,
   settings,
+  title,
   closeLabel,
   onClose,
+  children,
 }: ReceiptDialogProps) {
-  const { method, change } = order.payment;
   return (
     <>
       <Dialog
         open
         onClose={onClose}
-        title={`Pesanan ${order.number} lunas`}
+        title={title}
         closeOnBackdrop={false}
         footer={
           <>
@@ -39,14 +42,7 @@ export function ReceiptDialog({
           </>
         }
       >
-        {method === "tunai" && (
-          <p className="mb-5 flex items-baseline justify-between gap-4">
-            <span className="font-semibold">Kembalian</span>
-            <span className="text-4xl font-extrabold tracking-tight tabular-nums">
-              {formatRupiah(change)}
-            </span>
-          </p>
-        )}
+        {children}
         <div className="rounded-control border border-line p-4">
           <Receipt order={order} settings={settings} />
         </div>

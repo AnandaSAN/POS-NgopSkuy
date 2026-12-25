@@ -90,6 +90,7 @@ export interface Order {
   tableNumber: string | null;
   customerName: string | null;
   status: OrderStatus;
+  statusChangedAt: string;
   items: OrderItem[];
   subtotal: number;
   discount: Discount | null;
