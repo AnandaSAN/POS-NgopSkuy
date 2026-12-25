@@ -17,6 +17,8 @@
   --color-brand: #0b6349;
   --color-brand-dark: #084a37;
   --color-brand-soft: #dcefe7;
+  /* Batang grafik yang tidak sedang ditonjolkan. */
+  --color-brand-mid: #609a89;
 
   --color-danger: #b3261e;
   --color-danger-soft: #fbe6e4;

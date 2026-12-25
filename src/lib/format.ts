@@ -24,6 +24,16 @@ const month = new Intl.DateTimeFormat("id-ID", {
   month: "short",
   year: "numeric",
 });
+const longMonth = new Intl.DateTimeFormat("id-ID", {
+  timeZone: TIME_ZONE,
+  month: "long",
+  year: "numeric",
+});
+const hour = new Intl.DateTimeFormat("en-GB", {
+  timeZone: TIME_ZONE,
+  hour: "2-digit",
+  hourCycle: "h23",
+});
 const dayKey = new Intl.DateTimeFormat("en-CA", {
   timeZone: TIME_ZONE,
   year: "numeric",
@@ -70,13 +80,40 @@ export function toDayKey(iso: string): string {
   return dayKey.format(new Date(iso));
 }
 
-/** "2026-12-25" -> "25 Des", "2026-12" -> "Des 2026" */
+/** Jam WIB sebagai "YYYY-MM-DDTHH", untuk grafik satu hari. */
+export function toHourKey(iso: string): string {
+  return `${toDayKey(iso)}T${hour.format(new Date(iso))}`;
+}
+
+/** "2026-12-25T14" -> "14.00", "2026-12-25" -> "25 Des", "2026-12" -> "Des 2026" */
 export function formatPeriodShort(key: string): string {
+  if (key.includes("T")) return `${key.slice(-2)}.00`;
   const formatter = key.length === 7 ? month : shortDay;
   return formatter.format(new Date(key));
 }
 
-/** "2026-12-25" -> "25 Des 2026", "2026-12" -> "Des 2026" */
+/** Sama seperti formatPeriodShort, tetapi tanggal disertai tahunnya. */
 export function formatPeriod(key: string): string {
-  return key.length === 7 ? formatPeriodShort(key) : formatDate(key);
+  return key.length === 10 ? formatDate(key) : formatPeriodShort(key);
+}
+
+/** "2026-12" -> "Desember 2026" */
+export function formatMonth(month: string): string {
+  return longMonth.format(new Date(month));
+}
+
+/** "19–25 Des 2026", tanpa mengulang bulan dan tahun yang sama. */
+export function formatDayRange({
+  from,
+  to,
+}: {
+  from: string;
+  to: string;
+}): string {
+  if (from === to) return formatDate(to);
+  if (from.slice(0, 7) === to.slice(0, 7)) {
+    return `${Number(from.slice(-2))}–${formatDate(to)}`;
+  }
+  const isSameYear = from.slice(0, 4) === to.slice(0, 4);
+  return `${isSameYear ? formatPeriodShort(from) : formatDate(from)} – ${formatDate(to)}`;
 }

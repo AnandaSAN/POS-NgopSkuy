@@ -208,7 +208,7 @@ export const mockServices: PosServices = {
   async getSalesSummary(range) {
     const { role, orders } = read();
     if (role !== "admin") throw new Error("Dashboard khusus admin.");
-    return summarizeSales(orders, range);
+    return summarizeSales(orders, range, new Date().toISOString());
   },
   async resetDemoData() {
     write({ ...initialState(), role: read().role });

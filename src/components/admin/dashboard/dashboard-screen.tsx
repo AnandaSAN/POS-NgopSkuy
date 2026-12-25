@@ -1,13 +1,22 @@
 "use client";
 
+import { ArrowDown, ArrowUp, Banknote, QrCode } from "lucide-react";
 import { useCallback, useState } from "react";
+import { ProductPhoto } from "@/components/product-photo";
 import { paymentLabels } from "@/components/receipt/receipt";
-import { Field } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
+import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { Loading, LoadError } from "@/components/ui/load-state";
 import { Segmented } from "@/components/ui/segmented";
+import { cn } from "@/lib/cn";
 import { formatNumber, formatRupiah, toDayKey } from "@/lib/format";
 import type { DayRange } from "@/lib/orders";
-import { addDays, type SalesSummary } from "@/lib/sales";
+import {
+  addDays,
+  changePercent,
+  countDays,
+  type SalesSummary,
+} from "@/lib/sales";
 import { useNow } from "@/lib/use-now";
 import { services } from "@/services";
 import { useService } from "@/services/use-service";
@@ -19,13 +28,19 @@ const presets = [
   { value: "30", label: "30 hari" },
 ];
 
+/** Yang tampil sebelum daftar menu terlaris dibuka penuh. */
+const TOP_SHORT = 5;
+const paymentIcons = { tunai: Banknote, qris: QrCode };
+
 export function DashboardScreen() {
   const now = useNow();
   return (
     <div className="p-6">
-      <h1 className="text-2xl font-bold">Dashboard</h1>
       {now === null ? (
-        <Loading className="mt-4" />
+        <>
+          <h1 className="text-2xl font-bold">Dashboard</h1>
+          <Loading className="mt-4" />
+        </>
       ) : (
         <Dashboard today={toDayKey(new Date(now).toISOString())} />
       )}
@@ -41,27 +56,18 @@ function Dashboard({ today }: { today: string }) {
     from: addDays(today, 1 - Number(days)),
     to: today,
   };
-
-  const rangeError =
-    !from || !to
-      ? "Isi kedua tanggal"
-      : from > to
-        ? "Harus setelah tanggal awal"
-        : undefined;
-  const isValid = !rangeError;
   const summary = useService(
-    useCallback(
-      async () => (isValid ? services.getSalesSummary({ from, to }) : null),
-      [isValid, from, to],
-    ),
+    useCallback(() => services.getSalesSummary({ from, to }), [from, to]),
   );
 
   return (
     <>
-      <div className="mt-5 mb-4 flex flex-wrap items-start gap-4">
-        <div className="mt-6.5 w-72 rounded-control border border-line">
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <h1 className="mr-auto text-2xl leading-11 font-bold">Dashboard</h1>
+        <div className="w-64">
           <Segmented
             label="Rentang cepat"
+            className="border border-line bg-surface p-0.5"
             value={custom ? "" : days}
             options={presets}
             onChange={(next) => {
@@ -70,22 +76,10 @@ function Dashboard({ today }: { today: string }) {
             }}
           />
         </div>
-        <Field
-          label="Dari tanggal"
-          type="date"
+        <DateRangePicker
+          value={{ from, to }}
           max={today}
-          className="w-44"
-          value={from}
-          onChange={(event) => setCustom({ from: event.target.value, to })}
-        />
-        <Field
-          label="Sampai tanggal"
-          type="date"
-          max={today}
-          className="w-44"
-          value={to}
-          error={rangeError}
-          onChange={(event) => setCustom({ from, to: event.target.value })}
+          onChange={setCustom}
         />
       </div>
       {summary.status === "error" && (
@@ -99,80 +93,84 @@ function Dashboard({ today }: { today: string }) {
       {summary.status === "loading" && (
         <Loading>Memuat ringkasan...</Loading>
       )}
-      {rangeError ? (
-        <p className="text-muted">Perbaiki rentang tanggal dulu</p>
-      ) : (
-        summary.data && <Summary summary={summary.data} />
+      {summary.data && (
+        <Summary
+          summary={summary.data}
+          comparison={comparisonLabel({ from, to }, today)}
+        />
       )}
     </>
   );
 }
 
-function Summary({ summary }: { summary: SalesSummary }) {
-  const { revenue, count, periods, topProducts, payments } = summary;
+function comparisonLabel(range: DayRange, today: string): string {
+  const days = countDays(range);
+  if (days > 1) return `dari ${days} hari sebelumnya`;
+  return range.to === today
+    ? "dari kemarin di jam yang sama"
+    : "dari sehari sebelumnya";
+}
+
+function chartTitle(key: string): string {
+  if (key.includes("T")) return "Omzet per jam";
+  return key.length === 7 ? "Omzet per bulan" : "Omzet per hari";
+}
+
+function Summary({
+  summary,
+  comparison,
+}: {
+  summary: SalesSummary;
+  comparison: string;
+}) {
+  const { revenue, count, previous, periods, topProducts, payments } = summary;
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-4">
-        <Panel title="Omzet">
-          <p className="text-4xl font-extrabold tracking-tight">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-[1.35fr_1fr_1.5fr]">
+        <Panel title="Omzet" note="setelah diskon, tanpa pajak">
+          <p className="text-4xl leading-tight font-extrabold tracking-tight">
             {formatRupiah(revenue)}
           </p>
-          <p className="mt-1 text-sm text-muted">
-            Setelah diskon, belum termasuk pajak
-          </p>
+          <Change
+            current={revenue}
+            previous={previous?.revenue}
+            comparison={comparison}
+          />
         </Panel>
         <Panel title="Jumlah transaksi">
-          <p className="text-4xl font-extrabold tracking-tight">
+          <p className="text-4xl leading-tight font-extrabold tracking-tight">
             {formatNumber(count)}
           </p>
+          <Change
+            current={count}
+            previous={previous?.count}
+            comparison={comparison}
+          />
+        </Panel>
+        <Panel title="Metode bayar" className="col-span-2 lg:col-span-1">
+          <ul className="grid grid-cols-2 gap-5">
+            {payments.map((payment) => (
+              <PaymentShare
+                key={payment.method}
+                payment={payment}
+                share={revenue > 0 ? payment.revenue / revenue : 0}
+              />
+            ))}
+          </ul>
         </Panel>
       </div>
 
       {count === 0 ? (
-        <p className="rounded-panel border border-line bg-surface px-4 py-10 text-center text-muted">
+        <p className="rounded-panel border border-line bg-surface px-4 py-20 text-center text-muted">
           Belum ada transaksi di rentang tanggal ini
         </p>
       ) : (
-        <>
-          {periods.length > 1 && (
-            <Panel
-              title={
-                periods[0].key.length === 7
-                  ? "Omzet per bulan"
-                  : "Omzet per hari"
-              }
-            >
-              <RevenueChart key={periods[0].key} periods={periods} />
-            </Panel>
-          )}
-          <div className="grid grid-cols-2 items-start gap-4">
-            <Panel title="Menu terlaris">
-              <ol className="space-y-3">
-                {topProducts.map(({ name, quantity }) => (
-                  <BarRow
-                    key={name}
-                    label={name}
-                    value={`${formatNumber(quantity)} terjual`}
-                    share={quantity / topProducts[0].quantity}
-                  />
-                ))}
-              </ol>
-            </Panel>
-            <Panel title="Metode bayar">
-              <ul className="space-y-3">
-                {payments.map((payment) => (
-                  <BarRow
-                    key={payment.method}
-                    label={paymentLabels[payment.method]}
-                    value={formatRupiah(payment.revenue)}
-                    detail={`${formatNumber(payment.count)} transaksi`}
-                    share={revenue > 0 ? payment.revenue / revenue : 0}
-                  />
-                ))}
-              </ul>
-            </Panel>
-          </div>
-        </>
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
+          <Panel title={chartTitle(periods[0].key)}>
+            <RevenueChart key={periods[0].key} periods={periods} />
+          </Panel>
+          <TopProducts products={topProducts} />
+        </div>
       )}
     </div>
   );
@@ -180,44 +178,151 @@ function Summary({ summary }: { summary: SalesSummary }) {
 
 function Panel({
   title,
+  note,
+  className,
   children,
 }: {
   title: string;
+  note?: string;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-panel border border-line bg-surface p-5">
-      <h2 className="mb-3 font-bold">{title}</h2>
+    <section
+      className={cn(
+        "rounded-panel border border-line bg-surface p-5",
+        className,
+      )}
+    >
+      <h2 className="mb-2 font-bold">
+        {title}
+        {note && (
+          <span className="text-sm font-normal text-muted"> ({note})</span>
+        )}
+      </h2>
       {children}
     </section>
   );
 }
 
-function BarRow({
-  label,
-  value,
-  detail,
+function Change({
+  current,
+  previous,
+  comparison,
+}: {
+  current: number;
+  previous?: number;
+  comparison: string;
+}) {
+  const percent =
+    previous === undefined ? null : changePercent(current, previous);
+  if (percent === null) return null;
+  const Icon = percent < 0 ? ArrowDown : ArrowUp;
+  return (
+    <p className="text-sm">
+      {percent === 0 ? (
+        <span className="font-bold">Tetap</span>
+      ) : (
+        <span className="font-bold whitespace-nowrap">
+          <Icon
+            aria-hidden
+            className={cn(
+              "mr-0.5 inline size-4 align-[-3px]",
+              percent < 0 ? "text-danger" : "text-brand",
+            )}
+          />
+          {percent < 0 ? "Turun" : "Naik"} {formatNumber(Math.abs(percent))}%
+        </span>
+      )}{" "}
+      <span className="text-muted">{comparison}</span>
+    </p>
+  );
+}
+
+function PaymentShare({
+  payment,
   share,
 }: {
-  label: string;
-  value: string;
-  detail?: string;
-  /** Panjang batang, 0 sampai 1. */
+  payment: SalesSummary["payments"][number];
+  /** Bagian dari omzet, 0 sampai 1. */
   share: number;
 }) {
+  const Icon = paymentIcons[payment.method];
   return (
-    <li className="text-sm">
-      <div className="flex justify-between gap-4">
-        <span className="font-semibold">{label}</span>
-        <span className="shrink-0 tabular-nums">{value}</span>
-      </div>
-      <div aria-hidden className="mt-1.5 h-2 rounded-r bg-brand-soft">
-        <div
-          className="h-full rounded-r bg-brand"
-          style={{ width: `${share * 100}%` }}
-        />
-      </div>
-      {detail && <p className="mt-1 text-muted">{detail}</p>}
+    <li>
+      <p className="flex items-center gap-2 font-semibold">
+        <Icon aria-hidden className="size-5 text-brand" />
+        {paymentLabels[payment.method]}
+        <span className="ml-auto tabular-nums">
+          {Math.round(share * 100)}%
+        </span>
+      </p>
+      <Bar share={share} className="my-2" />
+      <p className="text-sm tabular-nums">{formatRupiah(payment.revenue)}</p>
+      <p className="text-sm text-muted">
+        {formatNumber(payment.count)} transaksi
+      </p>
     </li>
+  );
+}
+
+function Bar({ share, className }: { share: number; className?: string }) {
+  return (
+    <div
+      aria-hidden
+      className={cn("h-2 rounded-r bg-brand-soft", className)}
+    >
+      <div
+        className="h-full rounded-r bg-brand"
+        style={{ width: `${share * 100}%` }}
+      />
+    </div>
+  );
+}
+
+function TopProducts({ products }: { products: SalesSummary["topProducts"] }) {
+  const catalog = useService(services.getCatalog);
+  const [showAll, setShowAll] = useState(false);
+  const shown = showAll ? products : products.slice(0, TOP_SHORT);
+  // Pesanan hanya menyimpan nama, jadi menu yang berganti nama tanpa foto.
+  const photoOf = (name: string) =>
+    catalog.data?.products.find((p) => p.name === name)?.photoUrl ?? null;
+
+  return (
+    <Panel title="Menu terlaris" note="jumlah terjual">
+      <ol className="space-y-3">
+        {shown.map(({ name, quantity }, index) => (
+          <li key={name} className="flex items-center gap-3">
+            <span className="w-5 shrink-0 text-center font-bold tabular-nums">
+              {index + 1}
+            </span>
+            <span className="relative block h-10 w-14 shrink-0 overflow-hidden rounded-lg">
+              <ProductPhoto src={photoOf(name)} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="flex justify-between gap-3 text-sm font-semibold">
+                <span className="min-w-0">{name}</span>
+                <span className="tabular-nums">{formatNumber(quantity)}</span>
+              </p>
+              <Bar
+                share={quantity / products[0].quantity}
+                className="mt-1.5"
+              />
+            </div>
+          </li>
+        ))}
+      </ol>
+      {products.length > TOP_SHORT && (
+        <Button
+          variant="ghost"
+          className="mt-2 -mb-2 -ml-4"
+          onClick={() => setShowAll(!showAll)}
+        >
+          {showAll
+            ? `Tampilkan ${TOP_SHORT} saja`
+            : `Lihat ${products.length} teratas`}
+        </Button>
+      )}
+    </Panel>
   );
 }

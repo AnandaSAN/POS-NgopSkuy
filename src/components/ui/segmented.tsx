@@ -1,12 +1,14 @@
 "use client";
 
 import { useId } from "react";
+import { cn } from "@/lib/cn";
 
 interface SegmentedProps<T extends string> {
   label: string;
   value: T;
   options: { value: T; label: string }[];
   onChange: (value: T) => void;
+  className?: string;
 }
 
 /** Pilihan tunggal dengan dua atau tiga opsi pendek. */
@@ -15,10 +17,13 @@ export function Segmented<T extends string>({
   value,
   options,
   onChange,
+  className,
 }: SegmentedProps<T>) {
   const name = useId();
   return (
-    <fieldset className="flex rounded-control bg-canvas p-1">
+    <fieldset
+      className={cn("flex rounded-control bg-canvas p-1", className)}
+    >
       <legend className="sr-only">{label}</legend>
       {options.map((option) => (
         <label
