@@ -54,12 +54,12 @@ Target 4 ketukan: **pilih menu → Tambah → Bayar → Uang pas**. Artinya, "Ua
 
 ### Tahap 3: Tampilan admin (F2, F3, F11, F12)
 
-- [ ] Kelola kategori dan produk: tambah, ubah, nonaktifkan, tandai habis
-- [ ] Tandai menu habis dari halaman Kasir, karena PRD membolehkan kasir melakukannya
-- [ ] Kelola grup varian dan hubungkan ke produk
-- [ ] Dashboard: omzet, jumlah transaksi, menu terlaris, metode bayar, rentang tanggal
-- [ ] Pengaturan toko dan pajak
-- [ ] Rapikan keadaan kosong, memuat, dan gagal di semua halaman
+- [x] Kelola kategori dan produk: tambah, ubah, nonaktifkan, tandai habis
+- [x] Tandai menu habis dari halaman Kasir, karena PRD membolehkan kasir melakukannya
+- [x] Kelola grup varian dan hubungkan ke produk
+- [x] Dashboard: omzet, jumlah transaksi, menu terlaris, metode bayar, rentang tanggal
+- [x] Pengaturan toko dan pajak
+- [x] Rapikan keadaan kosong, memuat, dan gagal di semua halaman
 
 **Selesai jika:** perubahan menu dan pajak langsung terlihat di Kasir, sedangkan transaksi lama tidak berubah.
 
@@ -132,5 +132,8 @@ PRD belum mengatur hal berikut. Kolom usulan akan dipakai jika tidak ada perubah
 | Riwayat kasir "hari ini" | Semua transaksi toko hari ini, bukan hanya miliknya | Tahap 2 |
 | Pesanan kemarin yang belum selesai | Tetap tampil di Antrean | Tahap 2 |
 | Omzet di dashboard | Subtotal − diskon, tanpa pajak | Tahap 3 |
+| Cara menandai habis di Kasir | Tombol "Atur habis", lalu ketuk menunya | Disepakati |
+| Menu habis tersedia lagi | Diubah manual, tidak otomatis saat ganti hari | Disepakati |
+| Varian yang tidak dijual lagi | Dihapus, tanpa status nonaktif | Disepakati |
 | Zona waktu | WIB | Tahap 0 |
 | Pembuatan akun | Disiapkan lewat Supabase, tanpa halaman kelola pengguna | Tahap 4 |

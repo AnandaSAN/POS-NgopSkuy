@@ -112,3 +112,95 @@ describe("riwayat", () => {
     expect(orders.every((o) => o.createdAt <= NOW.toISOString())).toBe(true);
   });
 });
+
+describe("kelola menu", () => {
+  const espresso = {
+    id: "espresso",
+    categoryId: "kopi",
+    name: "Espresso ganda",
+    price: 20000,
+    isActive: true,
+    modifierGroupIds: [],
+  };
+
+  it("menolak kasir, kecuali untuk menandai habis", async () => {
+    await expect(services.setSoldOut("espresso", true)).rejects.toThrow(/Sesi/);
+    await signIn("kasir");
+    const before = await services.getCatalog();
+    await expect(services.saveProduct(espresso)).rejects.toThrow(/admin/);
+    await expect(services.deleteModifierGroup("suhu")).rejects.toThrow(/admin/);
+    expect(await services.getCatalog()).toEqual(before);
+
+    await services.setSoldOut("espresso", true);
+    await expect(services.createOrder(newOrder)).rejects.toThrow(/Habis/);
+    await services.setSoldOut("espresso", false);
+    expect((await services.createOrder(newOrder)).total).toBe(16500);
+  });
+
+  it("memakai harga baru tanpa mengubah transaksi lama", async () => {
+    await signIn("admin");
+    const latte = {
+      productId: "latte",
+      modifierIds: ["suhu-1", "ukuran-2", "gula-1"],
+      quantity: 1,
+      note: "",
+    };
+    // (15.000 + 26.000 + 5.000) + pajak 10%
+    await services.createOrder({
+      ...newOrder,
+      items: [...newOrder.items, latte],
+      expectedTotal: 50600,
+    });
+    const before = structuredClone(await services.getOrders(longAgo));
+
+    await services.saveProduct(espresso);
+    await services.deleteModifierGroup("ukuran");
+    await services.saveCategory({
+      id: "kopi-susu",
+      name: "Susu",
+      isActive: false,
+    });
+    expect(await services.getOrders(longAgo)).toEqual(before);
+
+    const next = { ...newOrder, idempotencyKey: "kunci-2" };
+    await expect(services.createOrder(next)).rejects.toThrow(/berubah/);
+    const order = await services.createOrder({ ...next, expectedTotal: 22000 });
+    expect(order.items[0]).toMatchObject({
+      name: "Espresso ganda",
+      unitPrice: 20000,
+    });
+  });
+});
+
+it("memberi ringkasan penjualan hanya ke admin, termasuk pesanan baru", async () => {
+  const range = { from: today, to: today };
+  await signIn("kasir");
+  await expect(services.getSalesSummary(range)).rejects.toThrow(/admin/);
+
+  await signIn("admin");
+  const before = await services.getSalesSummary(range);
+  await services.createOrder(newOrder);
+  const after = await services.getSalesSummary(range);
+  expect(after.count).toBe(before.count + 1);
+  expect(after.revenue).toBe(before.revenue + 15000);
+});
+
+it("memakai pajak baru tanpa mengubah transaksi lama, dan menolak kasir", async () => {
+  const settings = await services.getSettings();
+  await signIn("kasir");
+  await expect(
+    services.saveSettings({ ...settings, taxPercent: 0 }),
+  ).rejects.toThrow(/admin/);
+
+  await signIn("admin");
+  await services.createOrder(newOrder);
+  const before = structuredClone(await services.getOrders(longAgo));
+  await services.saveSettings({ ...settings, taxPercent: 11.5 });
+  expect(await services.getOrders(longAgo)).toEqual(before);
+
+  const next = { ...newOrder, idempotencyKey: "kunci-2" };
+  await expect(services.createOrder(next)).rejects.toThrow(/berubah/);
+  // 15.000 x 11,5% = 1.725
+  const order = await services.createOrder({ ...next, expectedTotal: 16725 });
+  expect(order).toMatchObject({ taxPercent: 11.5, taxAmount: 1725 });
+});

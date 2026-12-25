@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Loading, LoadError } from "@/components/ui/load-state";
 import { services } from "@/services";
 import { useService } from "@/services/use-service";
 
@@ -9,10 +10,13 @@ import { useService } from "@/services/use-service";
  * dan database mulai tahap 4.
  */
 export function AdminGate({ children }: { children: React.ReactNode }) {
-  const { status, data: profile } = useService(services.getProfile);
+  const { status, data: profile, retry } = useService(services.getProfile);
 
   if (status === "loading") {
-    return <p className="p-6 text-muted">Memuat...</p>;
+    return <Loading className="p-6" />;
+  }
+  if (status === "error" && !profile) {
+    return <LoadError subject="Akun" onRetry={retry} className="m-6" />;
   }
   if (profile?.role !== "admin") {
     return (

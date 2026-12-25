@@ -11,7 +11,7 @@ import {
   type OrderDraft,
   type ResolvedLine,
 } from "@/lib/cart";
-import { formatRupiah } from "@/lib/format";
+import { formatPercent, formatRupiah } from "@/lib/format";
 import type { Totals } from "@/lib/pricing";
 import type { OrderType } from "@/types";
 
@@ -157,7 +157,7 @@ export function CartPanel({
             </dd>
           </div>
           <SummaryRow
-            label={`Pajak ${taxPercent}%`}
+            label={`Pajak ${formatPercent(taxPercent)}`}
             value={formatRupiah(totals.taxAmount)}
           />
         </dl>

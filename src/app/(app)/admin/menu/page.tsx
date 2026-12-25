@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { UpcomingPage } from "@/components/shell/upcoming-page";
+import { MenuAdminScreen } from "@/components/admin/menu/menu-admin-screen";
 
 export const metadata: Metadata = { title: "Kelola menu" };
 
@@ -7,9 +7,5 @@ export const metadata: Metadata = { title: "Kelola menu" };
 export const instant = false;
 
 export default function MenuPage() {
-  return (
-    <UpcomingPage title="Kelola menu" stage={3}>
-      Atur kategori, produk, dan varian.
-    </UpcomingPage>
-  );
+  return <MenuAdminScreen />;
 }

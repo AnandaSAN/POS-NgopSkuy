@@ -3,6 +3,7 @@
 import { Search, X } from "lucide-react";
 import { useState } from "react";
 import { ProductPhoto } from "@/components/product-photo";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { formatRupiah } from "@/lib/format";
 import type { Catalog, Product } from "@/types";
@@ -14,9 +15,17 @@ interface MenuPanelProps {
   /** Jumlah tiap produk yang sudah ada di keranjang. */
   quantities: Map<string, number>;
   onPick: (product: Product) => void;
+  onToggleSoldOut: (product: Product) => void;
 }
 
-export function MenuPanel({ catalog, quantities, onPick }: MenuPanelProps) {
+export function MenuPanel({
+  catalog,
+  quantities,
+  onPick,
+  onToggleSoldOut,
+}: MenuPanelProps) {
+  // Selama aktif, ketukan menandai habis dan tidak menambah pesanan.
+  const [isMarking, setIsMarking] = useState(false);
   const [categoryId, setCategoryId] = useState(ALL);
   const [search, setSearch] = useState("");
 
@@ -45,26 +54,42 @@ export function MenuPanel({ catalog, quantities, onPick }: MenuPanelProps) {
   return (
     <section aria-label="Menu" className="flex min-w-0 flex-1 flex-col">
       <div className="space-y-3 px-4 pt-4 pb-3">
-        <div className="flex h-11 items-center rounded-control border border-line-strong bg-surface focus-within:outline-3 focus-within:outline-offset-1 focus-within:outline-brand">
-          <Search aria-hidden className="ml-3 size-5 shrink-0 text-muted" />
-          <input
-            aria-label="Cari menu"
-            placeholder="Cari menu"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            className="h-full w-full min-w-0 bg-transparent px-3 outline-none placeholder:text-muted"
-          />
-          {search && (
-            <button
-              type="button"
-              aria-label="Hapus pencarian"
-              onClick={() => setSearch("")}
-              className="flex size-11 shrink-0 items-center justify-center rounded-control text-muted"
-            >
-              <X aria-hidden className="size-5" />
-            </button>
-          )}
+        <div className="flex gap-2">
+          <div className="flex h-11 min-w-0 flex-1 items-center rounded-control border border-line-strong bg-surface focus-within:outline-3 focus-within:outline-offset-1 focus-within:outline-brand">
+            <Search aria-hidden className="ml-3 size-5 shrink-0 text-muted" />
+            <input
+              aria-label="Cari menu"
+              placeholder="Cari menu"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              className="h-full w-full min-w-0 bg-transparent px-3 outline-none placeholder:text-muted"
+            />
+            {search && (
+              <button
+                type="button"
+                aria-label="Hapus pencarian"
+                onClick={() => setSearch("")}
+                className="flex size-11 shrink-0 items-center justify-center rounded-control text-muted"
+              >
+                <X aria-hidden className="size-5" />
+              </button>
+            )}
+          </div>
+          <Button
+            variant={isMarking ? "primary" : "secondary"}
+            onClick={() => setIsMarking(!isMarking)}
+          >
+            {isMarking ? "Selesai" : "Atur habis"}
+          </Button>
         </div>
+        {isMarking && (
+          <p
+            role="status"
+            className="rounded-control bg-brand-soft px-4 py-3 text-sm font-semibold text-brand-dark"
+          >
+            Ketuk menu untuk menandai habis atau tersedia lagi
+          </p>
+        )}
 
         <div
           role="group"
@@ -106,7 +131,8 @@ export function MenuPanel({ catalog, quantities, onPick }: MenuPanelProps) {
                   <ProductTile
                     product={product}
                     quantity={quantities.get(product.id) ?? 0}
-                    onPick={onPick}
+                    isMarking={isMarking}
+                    onPress={isMarking ? onToggleSoldOut : onPick}
                   />
                 </li>
               ))}
@@ -128,21 +154,24 @@ export function MenuPanel({ catalog, quantities, onPick }: MenuPanelProps) {
 function ProductTile({
   product,
   quantity,
-  onPick,
+  isMarking,
+  onPress,
 }: {
   product: Product;
   quantity: number;
-  onPick: (product: Product) => void;
+  isMarking: boolean;
+  onPress: (product: Product) => void;
 }) {
   return (
     <button
       type="button"
-      disabled={product.isSoldOut}
-      onClick={() => onPick(product)}
+      disabled={product.isSoldOut && !isMarking}
+      aria-pressed={isMarking ? product.isSoldOut : undefined}
+      onClick={() => onPress(product)}
       className={cn(
         "flex h-full w-full flex-col overflow-hidden rounded-panel border text-left transition-colors",
         product.isSoldOut
-          ? "cursor-not-allowed border-dashed border-line-strong text-muted"
+          ? "border-dashed border-line-strong text-muted disabled:cursor-not-allowed"
           : "bg-surface hover:border-brand active:bg-brand-soft",
         !product.isSoldOut && (quantity > 0 ? "border-brand" : "border-line"),
       )}

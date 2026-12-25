@@ -4,6 +4,8 @@ import { useState } from "react";
 import { ReceiptDialog } from "@/components/receipt/receipt-dialog";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { Loading, LoadError } from "@/components/ui/load-state";
+import { useToast } from "@/components/ui/toast";
 import { resolveLines, saveLine, type CartLine } from "@/lib/cart";
 import { formatRupiah } from "@/lib/format";
 import { createId } from "@/lib/id";
@@ -24,22 +26,32 @@ export function KasirScreen() {
   const catalog = useService(services.getCatalog);
   const settings = useService(services.getSettings);
 
-  if (catalog.status === "error" || settings.status === "error") {
-    return (
-      <p role="alert" className="p-6">
-        Menu gagal dimuat. Muat ulang halaman ini.
-      </p>
-    );
-  }
+  const hasFailed = catalog.status === "error" || settings.status === "error";
+  const hasData = catalog.data !== null && settings.data !== null;
+
   return (
-    <>
+    <div className="flex h-full flex-col">
       <h1 className="sr-only">Kasir</h1>
-      {catalog.data && settings.data ? (
-        <Workspace catalog={catalog.data} settings={settings.data} />
-      ) : (
-        <p className="p-6 text-muted">Memuat menu...</p>
+      {hasFailed && (
+        <LoadError
+          subject="Menu"
+          isStale={hasData}
+          onRetry={() => {
+            catalog.retry();
+            settings.retry();
+          }}
+          className="mx-4 mt-4"
+        />
       )}
-    </>
+      {!hasFailed && !hasData && (
+        <Loading className="p-6">Memuat menu...</Loading>
+      )}
+      {catalog.data && settings.data && (
+        <div className="min-h-0 flex-1">
+          <Workspace catalog={catalog.data} settings={settings.data} />
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -58,6 +70,7 @@ function Workspace({
   settings: Settings;
 }) {
   const { draft, update, reset } = useDraft();
+  const toast = useToast();
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
   const close = () => setDialog(null);
 
@@ -82,6 +95,14 @@ function Workspace({
       update((d) => ({ lines: saveLine(d.lines, line) }));
     } else {
       setDialog({ name: "variant", product, line, isNew: true });
+    }
+  }
+
+  async function toggleSoldOut(product: Product) {
+    try {
+      await services.setSoldOut(product.id, !product.isSoldOut);
+    } catch {
+      toast(`${product.name} gagal diubah. Coba lagi.`, "error");
     }
   }
 
@@ -111,6 +132,7 @@ function Workspace({
         catalog={catalog}
         quantities={quantities}
         onPick={pickProduct}
+        onToggleSoldOut={toggleSoldOut}
       />
       <CartPanel
         draft={draft}
@@ -139,7 +161,11 @@ function Workspace({
 
       {dialog?.name === "variant" && (
         <VariantDialog
-          product={dialog.product}
+          // Harga bisa diubah admin selagi dialog ini terbuka.
+          product={
+            catalog.products.find((p) => p.id === dialog.product.id) ??
+            dialog.product
+          }
           catalog={catalog}
           line={dialog.line}
           onClose={close}

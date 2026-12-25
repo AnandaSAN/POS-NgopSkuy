@@ -1,8 +1,27 @@
 import { demoAccounts } from "@/lib/demo-accounts";
 import { toDayKey } from "@/lib/format";
 import { createId } from "@/lib/id";
+import {
+  markSoldOut,
+  moveCategory,
+  putCategory,
+  putGroup,
+  putProduct,
+  removeGroup,
+  validateCategory,
+  validateGroup,
+  validateProduct,
+  type FieldErrors,
+} from "@/lib/menu";
 import { selectHistory, selectQueue } from "@/lib/orders";
-import { OrderError, SignInError, type PosServices } from "@/services/contract";
+import { summarizeSales } from "@/lib/sales";
+import { validateSettings } from "@/lib/settings";
+import {
+  AdminError,
+  OrderError,
+  SignInError,
+  type PosServices,
+} from "@/services/contract";
 import type { Catalog, Order, Role, Settings } from "@/types";
 import { buildOrder, nextOrderNumber } from "./create-order";
 import { seedCatalog, seedProfiles, seedSettings } from "./seed";
@@ -53,6 +72,29 @@ function write(state: MockState) {
   listeners.forEach((notify) => notify());
 }
 
+function requireRole(state: MockState, allowed: Role[]) {
+  if (!state.role) throw new AdminError("Sesi berakhir. Masuk lagi.");
+  if (!allowed.includes(state.role)) {
+    throw new AdminError("Hanya admin yang bisa mengubah ini.");
+  }
+}
+
+function rejectInvalid(errors: FieldErrors) {
+  const [error] = Object.values(errors);
+  if (error) throw new AdminError(`${error}.`);
+}
+
+function editCatalog(
+  allowed: Role[],
+  change: (catalog: Catalog) => Catalog,
+  validate?: (catalog: Catalog) => FieldErrors,
+) {
+  const state = read();
+  requireRole(state, allowed);
+  if (validate) rejectInvalid(validate(state.catalog));
+  write({ ...state, catalog: change(state.catalog) });
+}
+
 export const mockServices: PosServices = {
   async getProfile() {
     const { role } = read();
@@ -76,6 +118,51 @@ export const mockServices: PosServices = {
   },
   async getSettings() {
     return read().settings;
+  },
+  async saveSettings({ storeName, address, taxPercent }) {
+    const state = read();
+    requireRole(state, ["admin"]);
+    const settings = {
+      storeName: storeName.trim(),
+      address: address.trim(),
+      taxPercent,
+    };
+    rejectInvalid(validateSettings(settings));
+    write({ ...state, settings });
+  },
+  async saveCategory(input) {
+    editCatalog(
+      ["admin"],
+      (catalog) => putCategory(catalog, input),
+      (catalog) => validateCategory(input, catalog),
+    );
+  },
+  async moveCategory(categoryId, step) {
+    editCatalog(["admin"], (catalog) =>
+      moveCategory(catalog, categoryId, step),
+    );
+  },
+  async saveProduct(input) {
+    editCatalog(
+      ["admin"],
+      (catalog) => putProduct(catalog, input),
+      (catalog) => validateProduct(input, catalog),
+    );
+  },
+  async setSoldOut(productId, isSoldOut) {
+    editCatalog(["kasir", "admin"], (catalog) =>
+      markSoldOut(catalog, productId, isSoldOut),
+    );
+  },
+  async saveModifierGroup(input) {
+    editCatalog(
+      ["admin"],
+      (catalog) => putGroup(catalog, input),
+      () => validateGroup(input),
+    );
+  },
+  async deleteModifierGroup(groupId) {
+    editCatalog(["admin"], (catalog) => removeGroup(catalog, groupId));
   },
   async createOrder(input) {
     const state = read();
@@ -117,6 +204,11 @@ export const mockServices: PosServices = {
       orders,
       role === "admin" ? range : { from: today(), to: today() },
     );
+  },
+  async getSalesSummary(range) {
+    const { role, orders } = read();
+    if (role !== "admin") throw new Error("Dashboard khusus admin.");
+    return summarizeSales(orders, range);
   },
   async resetDemoData() {
     write({ ...initialState(), role: read().role });

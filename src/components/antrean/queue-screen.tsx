@@ -2,6 +2,7 @@
 
 import { Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Loading, LoadError } from "@/components/ui/load-state";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { formatTime } from "@/lib/format";
@@ -52,58 +53,65 @@ export function QueueScreen() {
     }
   }
 
-  if (queue.status === "error") {
-    return (
-      <p role="alert" className="p-6">
-        Antrean gagal dimuat. Muat ulang halaman ini.
-      </p>
-    );
-  }
+  const error = queue.status === "error" && (
+    <LoadError
+      subject="Antrean"
+      isStale={queue.data !== null}
+      onRetry={queue.retry}
+      className="mx-4 mt-4"
+    />
+  );
+  if (error && !queue.data) return error;
   return (
-    <div className="grid h-full grid-cols-3 gap-3 p-4">
+    <div className="flex h-full flex-col">
       <h1 className="sr-only">Antrean</h1>
-      {columns.map(({ status, title, empty, marker }) => {
-        const orders = queue.data?.[status];
-        return (
-          <section
-            key={status}
-            aria-label={title}
-            className="flex min-h-0 min-w-0 flex-col"
-          >
-            <h2
-              className={cn(
-                "flex items-center justify-between rounded-control px-4 py-2.5 text-lg font-bold",
-                marker,
-              )}
+      {error}
+      <div className="grid min-h-0 flex-1 grid-cols-3 gap-3 p-4">
+        {columns.map(({ status, title, empty, marker }) => {
+          const orders = queue.data?.[status];
+          return (
+            <section
+              key={status}
+              aria-label={title}
+              className="flex min-h-0 min-w-0 flex-col"
             >
-              {title}
-              <span aria-live="polite" className="tabular-nums">
-                {orders?.length ?? ""}
-              </span>
-            </h2>
-            <ul className="mt-3 flex-1 space-y-3 overflow-y-auto pb-2">
-              {orders?.map((order) => (
-                <li key={order.id}>
-                  {status === "selesai" ? (
-                    <FinishedCard
-                      order={order}
-                      onUndo={() => move(order, "diproses")}
-                    />
-                  ) : (
-                    <OrderCard order={order} onMove={move} />
-                  )}
-                </li>
-              ))}
-              {orders?.length === 0 && (
-                <li className="px-4 py-10 text-center text-muted">{empty}</li>
-              )}
-              {!orders && (
-                <li className="px-4 py-10 text-center text-muted">Memuat...</li>
-              )}
-            </ul>
-          </section>
-        );
-      })}
+              <h2
+                className={cn(
+                  "flex items-center justify-between rounded-control px-4 py-2.5 text-lg font-bold",
+                  marker,
+                )}
+              >
+                {title}
+                <span aria-live="polite" className="tabular-nums">
+                  {orders?.length ?? ""}
+                </span>
+              </h2>
+              <ul className="mt-3 flex-1 space-y-3 overflow-y-auto pb-2">
+                {orders?.map((order) => (
+                  <li key={order.id}>
+                    {status === "selesai" ? (
+                      <FinishedCard
+                        order={order}
+                        onUndo={() => move(order, "diproses")}
+                      />
+                    ) : (
+                      <OrderCard order={order} onMove={move} />
+                    )}
+                  </li>
+                ))}
+                {orders?.length === 0 && (
+                  <li className="px-4 py-10 text-center text-muted">{empty}</li>
+                )}
+                {!orders && (
+                  <li className="px-4 py-10 text-center">
+                    <Loading />
+                  </li>
+                )}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
     </div>
   );
 }

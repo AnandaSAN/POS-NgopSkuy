@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { UpcomingPage } from "@/components/shell/upcoming-page";
+import { DashboardScreen } from "@/components/admin/dashboard/dashboard-screen";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -7,9 +7,5 @@ export const metadata: Metadata = { title: "Dashboard" };
 export const instant = false;
 
 export default function DashboardPage() {
-  return (
-    <UpcomingPage title="Dashboard" stage={3}>
-      Omzet, jumlah transaksi, menu terlaris, dan metode bayar.
-    </UpcomingPage>
-  );
+  return <DashboardScreen />;
 }

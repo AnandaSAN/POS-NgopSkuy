@@ -1,4 +1,9 @@
-import { formatDate, formatRupiah, formatTime } from "@/lib/format";
+import {
+  formatDate,
+  formatPercent,
+  formatRupiah,
+  formatTime,
+} from "@/lib/format";
 import { customerLabel } from "@/lib/orders";
 import { itemTotal } from "@/lib/pricing";
 import type { Order, Settings } from "@/types";
@@ -83,7 +88,7 @@ export function Receipt({
           />
         )}
         <Row
-          label={`Pajak ${order.taxPercent}%`}
+          label={`Pajak ${formatPercent(order.taxPercent)}`}
           value={formatRupiah(order.taxAmount)}
         />
         <Row label="Total" value={formatRupiah(order.total)} strong />

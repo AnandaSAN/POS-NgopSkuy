@@ -1,4 +1,6 @@
+import type { CategoryInput, GroupInput, ProductInput } from "@/lib/menu";
 import type { DayRange } from "@/lib/orders";
+import type { SalesSummary } from "@/lib/sales";
 import type {
   Catalog,
   Discount,
@@ -32,6 +34,9 @@ export class OrderError extends Error {}
 
 export class SignInError extends Error {}
 
+/** Kesalahan kelola menu dan pengaturan yang pesannya boleh ditampilkan. */
+export class AdminError extends Error {}
+
 /**
  * Satu-satunya jalan halaman mengambil dan mengubah data.
  * Tahap 0-3 memakai versi contoh, tahap 5 menggantinya dengan Supabase.
@@ -44,6 +49,20 @@ export interface PosServices {
   signOut(): Promise<void>;
   getCatalog(): Promise<Catalog>;
   getSettings(): Promise<Settings>;
+  /** Hanya untuk admin. Transaksi lama tetap memakai pajak saat dijual. */
+  saveSettings(settings: Settings): Promise<void>;
+  /**
+   * Menambah jika id belum ada, mengubah jika sudah ada. Semua pengubah menu
+   * hanya untuk admin, kecuali setSoldOut. Melempar AdminError jika ditolak.
+   */
+  saveCategory(input: CategoryInput): Promise<void>;
+  moveCategory(categoryId: string, step: -1 | 1): Promise<void>;
+  saveProduct(input: ProductInput): Promise<void>;
+  /** Boleh dipakai kasir. Berlaku sampai diubah lagi. */
+  setSoldOut(productId: string, isSoldOut: boolean): Promise<void>;
+  saveModifierGroup(input: GroupInput): Promise<void>;
+  /** Grup juga dilepas dari semua produk yang memakainya. */
+  deleteModifierGroup(groupId: string): Promise<void>;
   /**
    * Menyimpan pesanan lunas. Kunci yang sama selalu mengembalikan pesanan
    * yang sama, jadi aman dipanggil dua kali.
@@ -54,6 +73,8 @@ export interface PosServices {
   setOrderStatus(orderId: string, status: OrderStatus): Promise<void>;
   /** Admin mendapat rentang yang diminta, kasir selalu hanya hari ini. */
   getOrders(range: DayRange): Promise<Order[]>;
+  /** Ringkasan untuk dashboard, hanya untuk admin. */
+  getSalesSummary(range: DayRange): Promise<SalesSummary>;
   resetDemoData(): Promise<void>;
   /** Dipanggil saat data berubah, termasuk dari tab lain. */
   subscribe(onChange: () => void): () => void;

@@ -9,6 +9,8 @@ interface FieldProps extends React.ComponentProps<"input"> {
   error?: string;
   /** Teks tetap di depan isian, misalnya "Rp". */
   prefix?: string;
+  /** Label hanya untuk pembaca layar, misalnya di dalam baris daftar. */
+  hideLabel?: boolean;
 }
 
 export function Field({
@@ -16,6 +18,7 @@ export function Field({
   hint,
   error,
   prefix,
+  hideLabel = false,
   className,
   ...props
 }: FieldProps) {
@@ -23,7 +26,12 @@ export function Field({
   const message = error ?? hint;
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">
+      <label
+        htmlFor={id}
+        className={
+          hideLabel ? "sr-only" : "mb-1.5 block text-sm font-semibold"
+        }
+      >
         {label}
       </label>
       <div

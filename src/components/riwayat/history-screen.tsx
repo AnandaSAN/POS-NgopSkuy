@@ -6,6 +6,7 @@ import { paymentLabels } from "@/components/receipt/receipt";
 import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { Loading, LoadError } from "@/components/ui/load-state";
 import { Table, type Column } from "@/components/ui/table";
 import { formatDate, formatRupiah, formatTime, toDayKey } from "@/lib/format";
 import { customerLabel, matchesNumber } from "@/lib/orders";
@@ -14,16 +15,14 @@ import { useService } from "@/services/use-service";
 import type { Order } from "@/types";
 
 export function HistoryScreen() {
-  const { status, data: profile } = useService(services.getProfile);
+  const { status, data: profile, retry } = useService(services.getProfile);
   return (
     <div className="p-6">
       <h1 className="text-2xl font-bold">Riwayat transaksi</h1>
-      {status === "error" && (
-        <p role="alert" className="mt-4">
-          Riwayat gagal dimuat. Muat ulang halaman ini.
-        </p>
+      {status === "error" && !profile && (
+        <LoadError subject="Riwayat" onRetry={retry} className="mt-4" />
       )}
-      {status === "loading" && <p className="mt-4 text-muted">Memuat...</p>}
+      {status === "loading" && <Loading className="mt-4" />}
       {profile && <History isAdmin={profile.role === "admin"} />}
     </div>
   );
@@ -41,6 +40,8 @@ function History({ isAdmin }: { isAdmin: boolean }) {
     useCallback(() => services.getOrders({ from, to }), [from, to]),
   );
 
+  // Pengaturan dipakai di struk, jadi kegagalannya juga perlu terlihat.
+  const hasFailed = orders.status === "error" || settings.status === "error";
   const rangeError =
     !from || !to
       ? "Isi kedua tanggal"
@@ -53,7 +54,7 @@ function History({ isAdmin }: { isAdmin: boolean }) {
   const empty = rangeError
     ? "Perbaiki rentang tanggal dulu"
     : orders.status === "error"
-      ? "Riwayat gagal dimuat. Muat ulang halaman ini."
+      ? "Riwayat gagal dimuat"
       : orders.status === "loading"
         ? "Memuat..."
         : search
@@ -151,6 +152,17 @@ function History({ isAdmin }: { isAdmin: boolean }) {
         </p>
       </div>
 
+      {hasFailed && (
+        <LoadError
+          subject="Riwayat"
+          isStale={orders.data !== null && settings.data !== null}
+          onRetry={() => {
+            orders.retry();
+            settings.retry();
+          }}
+          className="mb-4"
+        />
+      )}
       <Table
         caption="Daftar transaksi"
         columns={columns}
