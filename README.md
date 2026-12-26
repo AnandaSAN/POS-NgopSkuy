@@ -16,3 +16,5 @@ npm run build
 Halaman login punya tombol akun demo untuk kasir dan admin. Datanya ada di `src/lib/demo-accounts.ts`.
 
 Komponen dasar bisa dilihat di `/komponen`.
+
+Foto menu di `public/menu` berasal dari [Unsplash](https://unsplash.com/license) dan hanya contoh. Ganti dengan foto produk sendiri sebelum dipakai di toko.

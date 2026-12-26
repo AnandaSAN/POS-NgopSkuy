@@ -131,12 +131,12 @@ export function LoginScreen() {
       </div>
       <div className="relative hidden flex-1 bg-[#f6e4cd] md:block">
         <Image
-          src="/menu/gula-aren.svg"
+          src="/menu/login.webp"
           alt=""
           fill
           unoptimized
           loading="eager"
-          className="object-contain"
+          className="object-cover"
         />
       </div>
     </main>

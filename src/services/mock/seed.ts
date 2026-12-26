@@ -40,7 +40,7 @@ function product(
     categoryId,
     name,
     price,
-    photoUrl: `/menu/${id}.svg`,
+    photoUrl: `/menu/${id}.webp`,
     isActive: true,
     isSoldOut,
     modifierGroupIds,

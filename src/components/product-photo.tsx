@@ -26,7 +26,7 @@ export function ProductPhoto({
     );
   }
   return (
-    // Gambar contoh berupa SVG, jadi tidak perlu dioptimalkan oleh Next.js.
+    // Foto contoh sudah kecil (WebP 800×500), jadi tidak perlu dioptimalkan oleh Next.js.
     <Image
       src={src}
       alt=""
