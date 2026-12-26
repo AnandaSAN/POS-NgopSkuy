@@ -19,6 +19,7 @@ const product: ProductInput = {
   categoryId: "kopi",
   name: "Affogato",
   price: 28000,
+  photoUrl: null,
   isActive: true,
   modifierGroupIds: [],
 };
@@ -76,17 +77,17 @@ describe("produk", () => {
       categoryId: expect.any(String),
     });
   });
-  it("mempertahankan tanda habis dan foto saat diubah", () => {
-    const old = seedCatalog.products.find((p) => p.id === "pisang")!;
+  it("mempertahankan tanda habis dan memakai foto dari form", () => {
     const { products } = putProduct(seedCatalog, {
       ...product,
       id: "pisang",
       name: "Pisang goreng keju",
+      photoUrl: "baru.jpg",
     });
     expect(products.find((p) => p.id === "pisang")).toMatchObject({
       name: "Pisang goreng keju",
       isSoldOut: true,
-      photoUrl: old.photoUrl,
+      photoUrl: "baru.jpg",
     });
   });
 });

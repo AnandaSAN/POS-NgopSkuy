@@ -77,9 +77,9 @@ Target 4 ketukan: **pilih menu → Tambah → Bayar → Uang pas**. Artinya, "Ua
 
 ### Tahap 5: Sambungkan tampilan ke backend
 
-- [ ] Ganti data contoh per bagian: login → menu → kasir → antrean → riwayat → dashboard → pengaturan
-- [ ] Antrean realtime, termasuk memuat ulang data setelah koneksi terputus
-- [ ] Unggah foto produk
+- [x] Ganti data contoh per bagian: login → menu → kasir → antrean → riwayat → dashboard → pengaturan
+- [x] Antrean realtime, termasuk memuat ulang data setelah koneksi terputus
+- [x] Unggah foto produk
 
 **Selesai jika:** pesanan muncul di perangkat barista lain dalam 2 detik.
 

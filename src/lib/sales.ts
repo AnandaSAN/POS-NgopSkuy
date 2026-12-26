@@ -61,6 +61,33 @@ function monthlyKeys(first: string, last: string): string[] {
   }
 }
 
+export type PeriodUnit = "hour" | "day" | "month";
+
+export function periodUnit(range: DayRange): PeriodUnit {
+  const days = countDays(range);
+  if (days === 1) return "hour";
+  return days <= MAX_DAILY_DAYS ? "day" : "month";
+}
+
+/** Menambahkan periode tanpa transaksi. `sold` berurutan dari yang terlama. */
+export function fillPeriods(
+  range: DayRange,
+  sold: SalesPeriod[],
+): SalesPeriod[] {
+  const unit = periodUnit(range);
+  let keys: string[] = [];
+  if (unit === "day") {
+    keys = dailyKeys(range);
+  } else if (sold.length > 0) {
+    // Cukup dari transaksi pertama sampai terakhir.
+    const first = sold[0].key;
+    const last = sold[sold.length - 1].key;
+    keys = unit === "hour" ? hourlyKeys(first, last) : monthlyKeys(first, last);
+  }
+  const byKey = new Map(sold.map((period) => [period.key, period]));
+  return keys.map((key) => byKey.get(key) ?? { key, revenue: 0, count: 0 });
+}
+
 function total(orders: Order[]) {
   return {
     revenue: orders.reduce((sum, o) => sum + o.subtotal - o.discountAmount, 0),
@@ -106,25 +133,18 @@ export function summarizeSales(
   now: string,
 ): SalesSummary {
   const orders = selectHistory(all, range);
-  const days = countDays(range);
-  const isHourly = days === 1;
-  const isDaily = days <= MAX_DAILY_DAYS;
+  const unit = periodUnit(range);
   const keyOf = ({ createdAt }: Order) =>
-    isHourly
+    unit === "hour"
       ? toHourKey(createdAt)
-      : toDayKey(createdAt).slice(0, isDaily ? 10 : 7);
+      : toDayKey(createdAt).slice(0, unit === "day" ? 10 : 7);
 
-  let keys: string[] = [];
-  if (isDaily && !isHourly) {
-    keys = dailyKeys(range);
-  } else if (orders.length > 0) {
-    // Cukup dari transaksi pertama sampai terakhir, terbaru di atas.
-    const first = keyOf(orders[orders.length - 1]);
-    const last = keyOf(orders[0]);
-    keys = isHourly ? hourlyKeys(first, last) : monthlyKeys(first, last);
+  const byPeriod = new Map<string, Order[]>();
+  // Dibalik karena selectHistory menaruh yang terbaru di atas.
+  for (const order of [...orders].reverse()) {
+    const key = keyOf(order);
+    byPeriod.set(key, [...(byPeriod.get(key) ?? []), order]);
   }
-  const byPeriod = new Map<string, Order[]>(keys.map((key) => [key, []]));
-  for (const order of orders) byPeriod.get(keyOf(order))?.push(order);
 
   const quantities = new Map<string, number>();
   for (const { name, quantity } of orders.flatMap((o) => o.items)) {
@@ -134,7 +154,10 @@ export function summarizeSales(
   return {
     ...total(orders),
     previous: summarizePrevious(all, range, now),
-    periods: [...byPeriod].map(([key, list]) => ({ key, ...total(list) })),
+    periods: fillPeriods(
+      range,
+      [...byPeriod].map(([key, list]) => ({ key, ...total(list) })),
+    ),
     topProducts: [...quantities]
       .map(([name, quantity]) => ({ name, quantity }))
       .sort((a, b) => b.quantity - a.quantity || a.name.localeCompare(b.name))

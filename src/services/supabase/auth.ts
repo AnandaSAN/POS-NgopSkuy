@@ -13,8 +13,8 @@ const signInMessages: Record<string, string> = {
 };
 
 /**
- * `onProfile` dipanggil setiap kali pengguna yang masuk diketahui, supaya
- * bagian yang masih memakai data contoh mengikuti peran aslinya.
+ * `onProfile` dipanggil setiap kali pengguna yang masuk diketahui, null jika
+ * tidak ada.
  */
 export function createAuthServices(
   getClient: () => SupabaseClient,

@@ -22,7 +22,7 @@ export function nextOrderNumber(orders: Order[], now: string): string {
 
 /**
  * Memeriksa dan menghitung ulang pesanan dari menu terbaru.
- * Di tahap 4 aturan ini dipindahkan ke fungsi database.
+ * Aturan yang dipakai aplikasi ada di fungsi database create_order.
  */
 export function buildOrder(
   input: NewOrder,

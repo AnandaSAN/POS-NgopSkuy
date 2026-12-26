@@ -1,7 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { ProductPhoto } from "@/components/product-photo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,9 +17,10 @@ import {
   type ProductDraft,
 } from "@/lib/menu";
 import { groupsFor } from "@/lib/modifiers";
+import { preparePhoto } from "@/lib/photo";
 import { services } from "@/services";
 import type { Catalog, Category, Product } from "@/types";
-import { ActiveField, FormDialog } from "../form-dialog";
+import { ActiveField, FormDialog, FormRow } from "../form-dialog";
 
 export function ProductSection({ catalog }: { catalog: Catalog }) {
   const toast = useToast();
@@ -145,6 +146,7 @@ export function ProductSection({ catalog }: { catalog: Catalog }) {
               name: "",
               categoryId,
               price: null,
+              photoUrl: null,
               isActive: true,
               modifierGroupIds: [],
             })
@@ -206,9 +208,12 @@ function ProductDialog({
     name: initial.name,
     categoryId: initial.categoryId,
     price: initial.price,
+    photoUrl: initial.photoUrl,
     isActive: initial.isActive,
     modifierGroupIds: initial.modifierGroupIds,
   });
+  // Foto baru diunggah saat disimpan, jadi Batal tidak meninggalkan file.
+  const [newPhoto, setNewPhoto] = useState<Blob | null>(null);
   const [showErrors, setShowErrors] = useState(false);
   const change = (next: Partial<ProductDraft>) =>
     setDraft((current) => ({ ...current, ...next }));
@@ -220,6 +225,17 @@ function ProductDialog({
     (id) => catalog.modifierGroups.find((g) => g.id === id)?.name ?? [],
   );
 
+  async function save(price: number) {
+    let { photoUrl } = draft;
+    if (newPhoto) {
+      photoUrl = await services.uploadPhoto(newPhoto);
+      // Jika langkah berikutnya gagal, percobaan ulang tidak mengunggah lagi.
+      change({ photoUrl });
+      setNewPhoto(null);
+    }
+    await services.saveProduct({ ...draft, price, photoUrl });
+  }
+
   return (
     <FormDialog
       title={initial.name ? "Ubah menu" : "Tambah menu"}
@@ -228,7 +244,7 @@ function ProductDialog({
         setShowErrors(true);
         return price === null || Object.keys(errors).length > 0
           ? null
-          : services.saveProduct({ ...draft, price });
+          : save(price);
       }}
       onSaved={() => {
         toast(`${draft.name.trim()} disimpan`);
@@ -272,6 +288,15 @@ function ProductDialog({
           }
         />
       </div>
+      <PhotoField
+        photoUrl={draft.photoUrl}
+        newPhoto={newPhoto}
+        onPick={setNewPhoto}
+        onRemove={() => {
+          setNewPhoto(null);
+          change({ photoUrl: null });
+        }}
+      />
       <ActiveField
         value={draft.isActive}
         onChange={(isActive) => change({ isActive })}
@@ -321,5 +346,78 @@ function ProductDialog({
         )}
       </fieldset>
     </FormDialog>
+  );
+}
+
+function PhotoField({
+  photoUrl,
+  newPhoto,
+  onPick,
+  onRemove,
+}: {
+  photoUrl: string | null;
+  newPhoto: Blob | null;
+  onPick: (photo: Blob) => void;
+  onRemove: () => void;
+}) {
+  const inputId = useId();
+  const [preview, setPreview] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const src = newPhoto ? preview : photoUrl;
+
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview);
+    },
+    [preview],
+  );
+
+  async function pick(file: File) {
+    try {
+      const photo = await preparePhoto(file);
+      setPreview(URL.createObjectURL(photo));
+      setError(null);
+      onPick(photo);
+    } catch {
+      setError("Foto tidak bisa dibaca. Pakai file JPG, PNG, atau WebP.");
+    }
+  }
+
+  return (
+    <FormRow label="Foto">
+      <div className="flex items-center gap-4">
+        <span className="relative block h-20 w-32 shrink-0 overflow-hidden rounded-control">
+          <ProductPhoto src={src} />
+        </span>
+        <input
+          id={inputId}
+          type="file"
+          accept="image/*"
+          className="peer sr-only"
+          onChange={(event) => {
+            const [file] = event.target.files ?? [];
+            // Dikosongkan supaya file yang sama bisa dipilih lagi.
+            event.target.value = "";
+            if (file) pick(file);
+          }}
+        />
+        <label
+          htmlFor={inputId}
+          className="flex h-11 cursor-pointer items-center rounded-control border border-line-strong px-4 text-sm font-semibold peer-focus-visible:outline-3 peer-focus-visible:outline-offset-1 peer-focus-visible:outline-brand hover:bg-brand-soft"
+        >
+          {src ? "Ganti foto" : "Pilih foto"}
+        </label>
+        {src && (
+          <Button variant="ghost" onClick={onRemove}>
+            Hapus foto
+          </Button>
+        )}
+      </div>
+      {error && (
+        <p role="alert" className="mt-1.5 text-sm text-danger">
+          {error}
+        </p>
+      )}
+    </FormRow>
   );
 }

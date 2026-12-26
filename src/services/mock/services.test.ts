@@ -119,6 +119,7 @@ describe("kelola menu", () => {
     categoryId: "kopi",
     name: "Espresso ganda",
     price: 20000,
+    photoUrl: null,
     isActive: true,
     modifierGroupIds: [],
   };

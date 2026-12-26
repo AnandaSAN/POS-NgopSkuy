@@ -39,7 +39,7 @@ export class AdminError extends Error {}
 
 /**
  * Satu-satunya jalan halaman mengambil dan mengubah data.
- * Tahap 0-3 memakai versi contoh, tahap 5 menggantinya dengan Supabase.
+ * Aplikasi memakai versi Supabase, versi contoh di `mock` hanya untuk uji.
  */
 export interface PosServices {
   /** Null jika belum masuk. */
@@ -57,6 +57,9 @@ export interface PosServices {
    */
   saveCategory(input: CategoryInput): Promise<void>;
   moveCategory(categoryId: string, step: -1 | 1): Promise<void>;
+  /** Mengembalikan alamat foto untuk `photoUrl`. Hanya untuk admin. */
+  uploadPhoto(photo: Blob): Promise<string>;
+  /** Foto lama yang diganti ikut dihapus. */
   saveProduct(input: ProductInput): Promise<void>;
   /** Boleh dipakai kasir. Berlaku sampai diubah lagi. */
   setSoldOut(productId: string, isSoldOut: boolean): Promise<void>;
@@ -75,7 +78,6 @@ export interface PosServices {
   getOrders(range: DayRange): Promise<Order[]>;
   /** Ringkasan untuk dashboard, hanya untuk admin. */
   getSalesSummary(range: DayRange): Promise<SalesSummary>;
-  resetDemoData(): Promise<void>;
-  /** Dipanggil saat data berubah, termasuk dari tab lain. */
+  /** Dipanggil saat data mungkin berubah, termasuk dari perangkat lain. */
   subscribe(onChange: () => void): () => void;
 }

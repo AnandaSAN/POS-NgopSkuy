@@ -72,12 +72,6 @@ function write(state: MockState) {
   listeners.forEach((notify) => notify());
 }
 
-/** Mengikuti peran dari login Supabase, sekaligus memberi tahu tab lain. */
-export function setMockRole(role: Role | null) {
-  const state = read();
-  if (state.role !== role) write({ ...state, role });
-}
-
 function requireRole(state: MockState, allowed: Role[]) {
   if (!state.role) throw new AdminError("Sesi berakhir. Masuk lagi.");
   if (!allowed.includes(state.role)) {
@@ -148,6 +142,9 @@ export const mockServices: PosServices = {
       moveCategory(catalog, categoryId, step),
     );
   },
+  async uploadPhoto() {
+    throw new AdminError("Versi contoh tidak menyimpan foto.");
+  },
   async saveProduct(input) {
     editCatalog(
       ["admin"],
@@ -215,9 +212,6 @@ export const mockServices: PosServices = {
     const { role, orders } = read();
     if (role !== "admin") throw new Error("Dashboard khusus admin.");
     return summarizeSales(orders, range, new Date().toISOString());
-  },
-  async resetDemoData() {
-    write({ ...initialState(), role: read().role });
   },
   subscribe(onChange) {
     // Event "storage" hanya terkirim ke tab lain, jadi tab ini memakai listeners.

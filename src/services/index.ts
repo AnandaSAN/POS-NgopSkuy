@@ -1,12 +1,15 @@
 import type { PosServices } from "./contract";
-import { mockServices, setMockRole } from "./mock";
 import { createAuthServices } from "./supabase/auth";
 import { getSupabase } from "./supabase/client";
+import { createDataServices } from "./supabase/data";
+import { createLiveUpdates } from "./supabase/live";
 
-// Login sudah memakai Supabase. Sisanya menyusul satu per satu di tahap 5.
+const live = createLiveUpdates(getSupabase);
+
 export const services: PosServices = {
-  ...mockServices,
   ...createAuthServices(getSupabase, (profile) =>
-    setMockRole(profile?.role ?? null),
+    live.setSignedIn(profile !== null),
   ),
+  ...createDataServices(getSupabase, live.announce),
+  subscribe: live.subscribe,
 };

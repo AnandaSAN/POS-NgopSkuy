@@ -5,7 +5,13 @@ export type CategoryInput = Pick<Category, "id" | "name" | "isActive">;
 
 export type ProductInput = Pick<
   Product,
-  "id" | "categoryId" | "name" | "price" | "isActive" | "modifierGroupIds"
+  | "id"
+  | "categoryId"
+  | "name"
+  | "price"
+  | "photoUrl"
+  | "isActive"
+  | "modifierGroupIds"
 >;
 
 /** Isi form produk, harganya boleh masih kosong. */
@@ -135,7 +141,7 @@ export function moveCategory(
   };
 }
 
-/** Tanda habis dan foto tidak diatur dari form, jadi nilainya dipertahankan. */
+/** Tanda habis tidak diatur dari form, jadi nilainya dipertahankan. */
 export function putProduct(catalog: Catalog, input: ProductInput): Catalog {
   const existing = catalog.products.find((p) => p.id === input.id);
   return {
@@ -146,7 +152,6 @@ export function putProduct(catalog: Catalog, input: ProductInput): Catalog {
       modifierGroupIds: input.modifierGroupIds.filter((id) =>
         catalog.modifierGroups.some((g) => g.id === id),
       ),
-      photoUrl: existing?.photoUrl ?? null,
       isSoldOut: existing?.isSoldOut ?? false,
     }),
   };

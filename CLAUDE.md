@@ -45,9 +45,9 @@ Pengguna ingin hemat token: cek secukupnya sesuai perubahan, jangan berulang-ula
 
 - Vitest hanya membaca `src/**/*.test.ts`. File `.test.tsx` dilewati tanpa peringatan, dan belum ada DOM untuk menguji komponen. Karena itu logika ditaruh di `src/lib` atau `src/services`, dan komponen dicek di browser.
 - Uang selalu rupiah bulat. Persentase dihitung lewat `percentOf`, karena perkalian desimal biasa bisa salah bulat.
-- Halaman hanya boleh mengambil data lewat `src/services`. Data contoh di sana akan diganti Supabase.
-- Jika bentuk data yang disimpan berubah, naikkan versi `STORAGE_KEY` di `src/services/mock/index.ts`. Ini menghapus pesanan contoh di browser pengguna, jadi beri tahu.
+- Halaman hanya boleh mengambil data lewat `src/services`. Aplikasi memakai `src/services/supabase`, sedangkan `mock` hanya untuk uji.
+- Perubahan database ditulis sebagai migrasi baru di `supabase/migrations`. Tabel baru yang tampil di aplikasi perlu pemicu `announce_change`, supaya perangkat lain ikut memuat ulang.
 - Pakai `createId` untuk membuat id. `crypto.randomUUID` tidak tersedia saat aplikasi dibuka lewat alamat IP di jaringan toko.
 - Komponen client yang ikut di-prerender tidak boleh memanggil `new Date()` atau nilai acak saat render, pakai `useNow`. Bagian yang baru muncul setelah data dimuat di browser, seperti isi Riwayat, tidak terkena aturan ini.
-- Sinkron antar-tab di browser yang sama tidak membuktikan sinkron antar-perangkat. Hal itu baru bisa diuji setelah Supabase terpasang.
+- Sinyal realtime hanya berarti "ada yang berubah", tanpa isi data. Halaman lalu memuat ulang lewat `services.subscribe`.
 - Tata letak struk baru diperiksa di layar, belum di printer struk asli.
