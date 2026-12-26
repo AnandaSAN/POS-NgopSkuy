@@ -85,9 +85,10 @@ Target 4 ketukan: **pilih menu → Tambah → Bayar → Uang pas**. Artinya, "Ua
 
 ### Tahap 6: Pengujian dan publikasi
 
-- [ ] Uji semua kriteria F1–F12 dan alur lengkap secara otomatis
-- [ ] Cara mengembalikan data demo
-- [ ] README, akun demo, dan publikasi ke Vercel
+- [x] Uji semua kriteria F1–F12 dan alur lengkap secara otomatis
+- [x] Cara mengembalikan data demo
+- [x] README dan akun demo
+- [ ] Publikasi ke Vercel
 - [ ] Cek halaman kasir siap dalam 3 detik di versi publik
 
 ## Struktur folder

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Alert, Loading, LoadError } from "@/components/ui/load-state";
 import { useToast } from "@/components/ui/toast";
@@ -29,8 +30,74 @@ export function SettingsScreen() {
         />
       )}
       {settings.status === "loading" && <Loading />}
-      {settings.data && <SettingsForm settings={settings.data} />}
+      {settings.data && (
+        <>
+          <SettingsForm
+            // Isian ikut diperbarui jika pengaturan berubah dari tempat lain.
+            key={JSON.stringify(settings.data)}
+            settings={settings.data}
+          />
+          <DemoData />
+        </>
+      )}
     </div>
+  );
+}
+
+function DemoData() {
+  const toast = useToast();
+  const [isConfirming, setIsConfirming] = useState(false);
+  const [isPending, setIsPending] = useState(false);
+
+  async function reset() {
+    setIsConfirming(false);
+    setIsPending(true);
+    try {
+      await services.resetDemoData();
+      toast("Data demo dikembalikan");
+    } catch {
+      toast("Data demo gagal dikembalikan. Coba lagi.", "error");
+    } finally {
+      setIsPending(false);
+    }
+  }
+
+  return (
+    <section className="mt-6 rounded-panel border border-line bg-surface p-5">
+      <h2 className="font-bold">Data demo</h2>
+      <p className="mt-1 text-sm text-muted">
+        Mengembalikan menu dan pengaturan awal, serta mengisi transaksi contoh
+        14 hari terakhir.
+      </p>
+      <Button
+        variant="secondary"
+        className="mt-4"
+        disabled={isPending}
+        onClick={() => setIsConfirming(true)}
+      >
+        {isPending ? "Mengembalikan..." : "Kembalikan data demo"}
+      </Button>
+      {isConfirming && (
+        <Dialog
+          open
+          onClose={() => setIsConfirming(false)}
+          title="Kembalikan data demo?"
+          footer={
+            <>
+              <Button variant="ghost" onClick={() => setIsConfirming(false)}>
+                Batal
+              </Button>
+              <Button variant="danger" onClick={reset}>
+                Hapus dan kembalikan
+              </Button>
+            </>
+          }
+        >
+          Semua menu, foto, pengaturan, dan transaksi saat ini dihapus permanen
+          di semua perangkat, lalu diganti data contoh.
+        </Dialog>
+      )}
+    </section>
   );
 }
 

@@ -20,6 +20,7 @@ Kebutuhan ada di `PRD.md`, tahapan dan keputusan di `PLANNING.md`. Balasan ke pe
 - Tipe: `npm run typecheck`
 - Lint: `npm run lint`
 - Build: `npm run build`
+- Alur F1–F12 di Chrome: `npm run test:e2e`, setelah build. Ini mengosongkan database Supabase lalu mengisinya dengan data demo, jadi tanya pengguna dulu.
 
 ## Kapan dan seberapa banyak mengecek
 
@@ -43,7 +44,7 @@ Pengguna ingin hemat token: cek secukupnya sesuai perubahan, jangan berulang-ula
 
 ## Jebakan di project ini
 
-- Vitest hanya membaca `src/**/*.test.ts`. File `.test.tsx` dilewati tanpa peringatan, dan belum ada DOM untuk menguji komponen. Karena itu logika ditaruh di `src/lib` atau `src/services`, dan komponen dicek di browser.
+- Vitest hanya membaca `src/**/*.test.ts`. File `.test.tsx` dilewati tanpa peringatan, dan belum ada DOM untuk menguji komponen. Karena itu logika ditaruh di `src/lib` atau `src/services`, dan alur di layar diuji di `e2e`.
 - Uang selalu rupiah bulat. Persentase dihitung lewat `percentOf`, karena perkalian desimal biasa bisa salah bulat.
 - Halaman hanya boleh mengambil data lewat `src/services`. Aplikasi memakai `src/services/supabase`, sedangkan `mock` hanya untuk uji.
 - Perubahan database ditulis sebagai migrasi baru di `supabase/migrations`. Tabel baru yang tampil di aplikasi perlu pemicu `announce_change`, supaya perangkat lain ikut memuat ulang.

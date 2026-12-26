@@ -47,6 +47,13 @@ export function createDataServices(
     return result;
   }
 
+  /** Foto unggahan tidak bisa dihapus dari fungsi database. */
+  async function removeAllPhotos() {
+    const bucket = getClient().storage.from(PHOTO_BUCKET);
+    const { data } = await bucket.list("", { limit: 1000 });
+    if (data?.length) await bucket.remove(data.map((file) => file.name));
+  }
+
   /** Gagal menghapus hanya menyisakan file, jadi tidak perlu diberitahukan. */
   async function removePhoto(url: string) {
     const marker = `/object/public/${PHOTO_BUCKET}/`;
@@ -114,6 +121,10 @@ export function createDataServices(
         p_unit: periodUnit(range),
       });
       return { ...summary, periods: fillPeriods(range, summary.periods) };
+    },
+    async resetDemoData() {
+      await change("reset_demo_data", {});
+      void removeAllPhotos().catch(() => {});
     },
   };
 }

@@ -21,7 +21,7 @@ begin
   -- Pesanan kemarin yang sudah selesai, hanya boleh dilihat admin.
   insert into public.orders (idempotency_key, order_date, number, type, status,
     status_changed_at, subtotal, tax_percent, tax_amount, total, cashier_id, created_at)
-  values ('uji-lama', private.wib_date(now()) - 2, 1, 'takeaway', 'selesai',
+  values ('uji-lama', private.wib_date(now()) - 2, 9001, 'takeaway', 'selesai',
     now() - interval '2 days', 100, 0, 0, 100, kasir, now() - interval '2 days')
   returning id into old_id;
 

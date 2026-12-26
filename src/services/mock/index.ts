@@ -213,6 +213,11 @@ export const mockServices: PosServices = {
     if (role !== "admin") throw new Error("Dashboard khusus admin.");
     return summarizeSales(orders, range, new Date().toISOString());
   },
+  async resetDemoData() {
+    const state = read();
+    requireRole(state, ["admin"]);
+    write({ ...initialState(), role: state.role });
+  },
   subscribe(onChange) {
     // Event "storage" hanya terkirim ke tab lain, jadi tab ini memakai listeners.
     const onStorage = (event: StorageEvent) => {

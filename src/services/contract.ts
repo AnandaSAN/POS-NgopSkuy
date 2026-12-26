@@ -78,6 +78,8 @@ export interface PosServices {
   getOrders(range: DayRange): Promise<Order[]>;
   /** Ringkasan untuk dashboard, hanya untuk admin. */
   getSalesSummary(range: DayRange): Promise<SalesSummary>;
+  /** Mengganti semua menu, pengaturan, dan transaksi. Hanya untuk admin. */
+  resetDemoData(): Promise<void>;
   /** Dipanggil saat data mungkin berubah, termasuk dari perangkat lain. */
   subscribe(onChange: () => void): () => void;
 }
