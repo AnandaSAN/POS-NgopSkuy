@@ -67,11 +67,11 @@ Target 4 ketukan: **pilih menu → Tambah → Bayar → Uang pas**. Artinya, "Ua
 
 ### Tahap 4: Database dan keamanan
 
-- [ ] Buat proyek Supabase, tabel, dan data contoh
-- [ ] Login asli dan pemeriksaan peran di server
-- [ ] Aturan akses database (RLS) untuk setiap tabel
-- [ ] Satu fungsi database untuk membuat pesanan: mengecek menu habis, menghitung ulang harga, lalu menyimpan pesanan dan pembayaran sekaligus
-- [ ] Kunci unik per transaksi untuk mencegah pembayaran ganda
+- [x] Buat proyek Supabase, tabel, dan data contoh
+- [x] Login asli dan pemeriksaan peran di server
+- [x] Aturan akses database (RLS) untuk setiap tabel
+- [x] Satu fungsi database untuk membuat pesanan: mengecek menu habis, menghitung ulang harga, lalu menyimpan pesanan dan pembayaran sekaligus
+- [x] Kunci unik per transaksi untuk mencegah pembayaran ganda
 
 **Selesai jika:** akun kasir ditolak saat mencoba data admin langsung ke database, bukan hanya lewat tampilan.
 
@@ -104,7 +104,7 @@ src/
   lib/              pricing.ts, format rupiah dan tanggal
   services/         kontrak data, versi contoh, versi Supabase
   types/
-supabase/           tabel, aturan akses, data contoh (mulai tahap 4)
+supabase/           migrasi, data contoh, uji akses dan pesanan
 ```
 
 ## Tambahan untuk struktur data PRD

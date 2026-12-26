@@ -7,7 +7,7 @@ import { useService } from "@/services/use-service";
 
 /**
  * Pembatas tampilan saja. Hak akses sebenarnya diperiksa di server
- * dan database mulai tahap 4.
+ * (src/proxy.ts) dan database.
  */
 export function AdminGate({ children }: { children: React.ReactNode }) {
   const { status, data: profile, retry } = useService(services.getProfile);

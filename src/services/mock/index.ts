@@ -36,7 +36,7 @@ interface MockState {
 }
 
 // Naikkan versinya jika bentuk MockState berubah.
-const STORAGE_KEY = "ngopskuy:v5";
+const STORAGE_KEY = "ngopskuy:v6";
 const listeners = new Set<() => void>();
 
 function initialState(): MockState {
@@ -70,6 +70,12 @@ function today(): string {
 function write(state: MockState) {
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   listeners.forEach((notify) => notify());
+}
+
+/** Mengikuti peran dari login Supabase, sekaligus memberi tahu tab lain. */
+export function setMockRole(role: Role | null) {
+  const state = read();
+  if (state.role !== role) write({ ...state, role });
 }
 
 function requireRole(state: MockState, allowed: Role[]) {
