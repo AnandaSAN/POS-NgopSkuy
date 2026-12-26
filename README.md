@@ -6,7 +6,7 @@ Dibuat dengan Next.js, TypeScript, Tailwind CSS, dan Supabase (database, login, 
 
 ## Mencoba
 
-Halaman login punya tombol **Demo kasir** dan **Demo admin**.
+Buka [pos-ngopskuy.vercel.app](https://pos-ngopskuy.vercel.app). Halaman login punya tombol **Demo kasir** dan **Demo admin**.
 
 1. Buka Kasir di satu perangkat dan Antrean di perangkat lain.
 2. Pilih menu → Tambah → Bayar → Uang pas. Pesanannya muncul di Antrean.
